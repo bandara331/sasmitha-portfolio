@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sasmitha Thejan | AI Engineer & OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --panel-bg: rgba(10, 10, 12, 0.85);
+            --neon-cyan: #0ff;
+            --neon-pink: #f0f;
+            --neon-purple: #bd00ff;
+            --text-main: #e2e8f0;
+            --text-dim: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-y: auto !important; 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Matrix Canvas Background */
+        #matrix-canvas {
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; opacity: 0.15; pointer-events: none;
+        }
+
+        /* Glitch Animation */
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
+            20% { text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-cyan); }
+            40% { text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
+            60% { text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-cyan); }
+            100% { text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); box-shadow: 0 0 15px var(--neon-cyan); }
+            50% { transform: translateY(-10px); box-shadow: 0 0 30px var(--neon-cyan), 0 0 10px var(--neon-pink); }
+            100% { transform: translateY(0px); box-shadow: 0 0 15px var(--neon-cyan); }
+        }
+
+        /* Fade-in slide */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        /* FLEXBOX LAYOUT FOR BETTER SCROLLING */
+        .dashboard {
+            position: relative;
+            z-index: 1;
+            display: flex; 
+            flex-direction: row;
+            min-height: 94vh; 
+            max-width: 1700px;
+            margin: 3vh auto;
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.05);
+        }
+
+        /* Sidebar Container */
+        .sidebar {
+            width: 320px;
+            min-width: 320px;
+            padding: 3rem 2rem;
+            border-right: 1px solid rgba(0, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-top {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .profile-img-container {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-cyan);
+            padding: 5px;
+            animation: float 4s ease-in-out infinite;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-img-container img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .sidebar h2:hover { animation: glitch 0.3s linear infinite; cursor: pointer; }
+
+        .title-badge {
+            color: var(--neon-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        /* Navigation */
+        .nav-menu { width: 100%; margin-top: 3rem; list-style: none; }
+        .nav-item {
+            padding: 1.2rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #fff;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--neon-cyan);
+            transform: translateX(10px);
+        }
+
+        /* GITHUB DIRECT LINK NODE */
+        .github-direct-box {
+            width: 100%;
+            margin-top: 4rem; 
+        }
+        
+        .github-node-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            background: rgba(240, 0, 240, 0.03);
+            border: 1px dashed var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 1rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: 0.4s all;
+            box-shadow: 0 0 10px rgba(240, 0, 240, 0.05);
+        }
+
+        .github-node-btn:hover {
+            background: var(--neon-pink);
+            color: #000;
+            box-shadow: 0 0 25px var(--neon-pink);
+            border-style: solid;
+            transform: translateY(-3px);
+        }
+
+        /* Main Content Area */
+        .content-area { 
+            padding: 2rem 4rem 4rem 4rem; 
+            flex: 1; 
+            position: relative; 
+        }
+        
+        /* Global Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-cyan); border-radius: 5px; box-shadow: 0 0 10px var(--neon-cyan); }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* LIVE SYSTEM METRICS BANNER */
+        .system-ticker {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            margin-bottom: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--neon-cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero-text { font-size: 3.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 1.5rem; }
+        .hero-text span { color: var(--neon-cyan); font-family: 'Space Grotesk', sans-serif; text-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+
+        /* Cards & Grids */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .hologram-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .hologram-card:hover { border-color: var(--neon-cyan); box-shadow: 0 0 25px rgba(0, 255, 255, 0.15); transform: translateY(-5px); }
+        .hologram-card:hover::before { left: 100%; }
+
+        /* Project Tech Tags */
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .tech-tags span {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.1); color: var(--neon-cyan); padding: 0.2rem 0.6rem; border-radius: 4px;
+        }
+
+        /* AI Terminal Styles */
+        .terminal-box {
+            background: #020203;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+        .terminal-output { flex: 1; overflow-y: auto; color: var(--neon-cyan); margin-bottom: 1rem; font-size: 0.9rem; line-height: 1.6; }
+        .terminal-input-row { display: flex; gap: 0.5rem; color: var(--neon-pink); align-items: center; }
+        .terminal-input-row input {
+            background: transparent; border: none; color: #fff; font-family: inherit; width: 100%; outline: none; font-size: 1rem;
+        }
+
+        /* CRUD Form & Realtime Training Logger */
+        .crud-form input, .crud-form textarea {
+            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,255,255,0.2); color: #fff; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-family: inherit; transition: 0.3s;
+        }
+        .crud-form input:focus, .crud-form textarea:focus { border-color: var(--neon-pink); outline: none; box-shadow: 0 0 10px rgba(240, 0, 240, 0.2); }
+        .crud-form button {
+            background: rgba(0,255,255,0.05); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 1rem 2rem; border-radius: 8px; cursor: pointer; font-weight: 700; transition: 0.3s;
+        }
+        .crud-form button:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 15px var(--neon-cyan); }
+
+        /* Training Console Simulation Area */
+        .training-log-area {
+            margin-top: 1.5rem;
+            background: #000;
+            border: 1px dashed var(--neon-pink);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #fff;
+            display: none;
+        }
+        .progress-bar-container {
+            width: 100%; background: #222; height: 6px; border-radius: 3px; margin-top: 5px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            width: 0%; height: 100%; background: var(--neon-pink); transition: width 0.1s linear; box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* Responsive Mobile tweak */
+        @media (max-width: 768px) {
+            .dashboard { flex-direction: column; margin: 10px; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(0, 255, 255, 0.1); }
+            .content-area { padding: 2rem 1.5rem; }
+            .hero-text { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="dashboard">
+        
+        <div class="sidebar">
+            <div class="sidebar-top">
+                <div class="profile-img-container">
+                    <img src="my.jpg" alt="Sasmitha Thejan">
+                </div>
+                <h2>Sasmitha</h2>
+                <div class="title-badge">AI ENGINEER | NSBM CS</div>
+
+                <ul class="nav-menu">
+                    <li class="nav-item active" onclick="switchTab(event, 'home')"><i class="fas fa-home"></i> 01_OVERVIEW</li>
+                    <li class="nav-item" onclick="switchTab(event, 'vault')"><i class="fas fa-database"></i> 02_MODEL_VAULT</li>
+                    <li class="nav-item" onclick="switchTab(event, 'ai')"><i class="fas fa-microchip"></i> 03_NEURAL_AGENT</li>
+                    <li class="nav-item" onclick="switchTab(event, 'network')"><i class="fas fa-globe"></i> 04_EDUSPHERE</li>
+                </ul>
+            </div>
+            
+            <div class="github-direct-box">
+                <a href="https://github.com/bandara331" target="_blank" class="github-node-btn">
+                    <i class="fab fa-github" style="font-size: 1.2rem;"></i>
+                    <span>[CONNECT_GITHUB_CORE]</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div class="system-ticker">
+                <div>[SYS_STATUS: ACTIVE] • HOST: root@sasmitha_ai</div>
+                <div id="live-metrics">GPU_TEMP: 64°C | VRAM: 11.4GB/24GB | REQ/s: 24.1</div>
+            </div>
+            
+            <div id="home" class="view-section active">
+                <h1 class="hero-text">Neural Core Online...<br>Welcome to <span>Sasmitha_AI</span></h1>
+                <p style="color: var(--text-dim); font-size: 1.2rem; line-height: 1.8; max-width: 800px;">
+                    I am a Computer Science undergraduate at NSBM Green University, specialized in architecting Deep Learning frameworks, complex data pipelines, and intelligent predictive systems. Backed by solid software engineering patterns, I train neural agents while mentoring thousands of future minds across Sri Lanka.
+                </p>
+                
+                <div class="grid-container" style="margin-top: 3rem;">
+                    <div class="hologram-card">
+                        <i class="fas fa-brain" style="font-size: 2.5rem; color: var(--neon-cyan); margin-bottom: 1rem;"></i>
+                        <h3>Cognitive Intelligence</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">Deep Learning, Transformers, NLP Core, Neural Architectures</p>
+                    </div>
+                    <div class="hologram-card">
+                        <i class="fas fa-network-wired" style="font-size: 2.5rem; color: var(--neon-pink); margin-bottom: 1rem;"></i>
+                        <h3>Data & MLOps Pipelines</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">Python Engine, Scikit-Learn, PyTorch, Streamlit Grid</p>
+                    </div>
+                    <div class="hologram-card">
+                        <i class="fab fa-java" style="font-size: 2.5rem; color: var(--neon-purple); margin-bottom: 1rem;"></i>
+                        <h3>Robust Backends</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">Java OOP, Enterprise Design Patterns, Secure MySQL Clusters</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vault" class="view-section">
+                <h2 style="font-size: 2rem; margin-bottom: 2rem;"> DEPLOYED_INTELLIGENCE_MODELS</h2>
+                
+                <div id="project-container" class="grid-container">
+                    
+                    <div class="hologram-card">
+                        <span style="position:absolute; top:1rem; right:1rem; font-size:0.75rem; color:var(--neon-cyan); font-family:'JetBrains Mono'">[CORE_SYS]</span>
+                        <h3 style="color: var(--neon-cyan);">Student Management & Performance System</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem; line-height: 1.6;">
+                            University Final Project. A comprehensive enterprise-grade platform designed to track, manage, and predict student academic performance trajectories. Built using robust architectural patterns to ensure high security and seamless student data handling.
+                        </p>
+                        <div class="tech-tags">
+                            <span>Java Core</span>
+                            <span>OOP Architecture</span>
+                            <span>MySQL Grid</span>
+                            <span>UI Control</span>
+                        </div>
+                    </div>
+
+                    <div class="hologram-card">
+                        <span style="position:absolute; top:1rem; right:1rem; font-size:0.75rem; color:var(--neon-pink); font-family:'JetBrains Mono'">[LIVE_ML]</span>
+                        <h3 style="color: var(--neon-pink);">Predictive Machine Learning Cluster</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem; line-height: 1.6;">
+                            An intelligent data model cluster engineered with advanced classification algorithms to process normalization matrices. Deployed live using Streamlit pipelines connected directly to active GitHub automation webhooks.
+                        </p>
+                        <div class="tech-tags">
+                            <span>Python Engine</span>
+                            <span>Scikit-Learn</span>
+                            <span>Streamlit UI</span>
+                            <span>GitHub CI/CD</span>
+                        </div>
+                    </div>
+
+                    <div class="hologram-card">
+                        <span style="position:absolute; top:1rem; right:1rem; font-size:0.75rem; color:var(--neon-purple); font-family:'JetBrains Mono'">[RESEARCH]</span>
+                        <h3 style="color: var(--neon-purple);">Neural Text Classification Node</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem; line-height: 1.6;">
+                            Deep Learning prototype engineered to process tokenized language vectors. Uses matrix manipulation layers to accurately categorize intent inputs, acting as the logic backbone for local automated neural assistance.
+                        </p>
+                        <div class="tech-tags">
+                            <span>Deep Learning</span>
+                            <span>PyTorch Layers</span>
+                            <span>NLP Parser</span>
+                            <span>Tensor Arrays</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h3 style="margin-top: 4rem; margin-bottom: 1.5rem; color: var(--neon-pink);">+ SIMULATE_NEW_MODEL_TRAINING (Client Sandbox)</h3>
+                <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:1.5rem;">Visitors can test your pipeline compiler live. Models simulated here run within the local memory node.</p>
+                
+                <div class="crud-form">
+                    <input type="text" id="p-title" placeholder="Model Architecture Title (e.g., Computer Vision Classifier)">
+                    <textarea id="p-desc" rows="3" placeholder="Model hyperparameters, weights, layers, and integrated technical stack..."></textarea>
+                    <button id="reg-btn" onclick="triggerTrainingPipeline()">REGISTER & TRAIN MODEL</button>
+                </div>
+
+                <div class="training-log-area" id="log-box">
+                    <div id="log-text">> Initializing Pipeline Compiler...</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ai" class="view-section">
+                <h2 style="font-size: 2rem; margin-bottom: 2rem;"> SASMITHA_CORE_AGENT</h2>
+                <p style="color:var(--text-dim); margin-bottom: 2rem;">Query the cognitive weights directly. Type <strong>help</strong> to see all operational pathways.</p>
+                
+                <div class="terminal-box">
+                    <div class="terminal-output" id="terminal-out">
+                        > Sasmitha_Neural_Agent Booted Matrix System successfully.<br>> Current state: Awaiting prompts... Type 'help' for terminal nodes.<br>
+                    </div>
+                    <div class="terminal-input-row">
+                        <span>sasmitha_core@ai:~#</span>
+                        <input type="text" id="term-in" autocomplete="off" onkeypress="handleTerminal(event)">
+                    </div>
+                </div>
+            </div>
+
+            <div id="network" class="view-section">
+                <h2 style="font-size: 2rem; margin-bottom: 2rem;"> GLOBAL_BROADCAST_NETWORK</h2>
+                <div class="grid-container">
+                    <div class="hologram-card" style="border-color: rgba(255,0,0,0.3);">
+                        <i class="fab fa-youtube" style="font-size: 3rem; color: red; margin-bottom: 1rem;"></i>
+                        <h3>Tech YouTube Channel</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem;">Publishing high-quality technical tutorials, ML model breakdowns, coding blueprints, and software system breakdowns for a growing developer base.</p>
+                        <a href="https://www.youtube.com/@ICTwithThejan-u3l" style="color: #fff; display: inline-block; margin-top: 1.5rem; text-decoration: none; border-bottom: 1px solid red; font-family:'JetBrains Mono'">ACCESS_CHANNEL</a>
+                    </div>
+                    <div class="hologram-card" style="border-color: rgba(138, 43, 226, 0.3);">
+                        <i class="fas fa-graduation-cap" style="font-size: 3rem; color: blueviolet; margin-bottom: 1rem;"></i>
+                        <h3>Advanced Level ICT Tuition Grid</h3>
+                        <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem;">Architecting comprehensive educational roadmaps for advanced level students, parsing complex computer science and algorithmic logic into simple terms.</p>
+                        <a href="#" style="color: #fff; display: inline-block; margin-top: 1.5rem; text-decoration: none; border-bottom: 1px solid blueviolet; font-family:'JetBrains Mono'">ACCESS_LMS_PORTAL</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. MATRIX DIGITAL RAIN EFFECT
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const alphabet = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>///_++--";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const rainDrops = Array.from({ length: columns }).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0ff';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+
+        // 2. LIVE METRICS SIMULATION
+        setInterval(() => {
+            const temp = Math.floor(Math.random() * (72 - 58 + 1)) + 58;
+            const vram = (Math.random() * (16.8 - 10.2) + 10.2).toFixed(1);
+            const reqs = (Math.random() * (35.5 - 12.1) + 12.1).toFixed(1);
+            document.getElementById('live-metrics').innerText = `GPU_TEMP: ${temp}°C | VRAM: ${vram}GB/24GB | REQ/s: ${reqs}`;
+        }, 2500);
+
+
+        // 3. TAB SWITCHING LOGIC 
+        function switchTab(event, tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // 4. SANDBOX MODEL TRAINING PIPELINE
+        function triggerTrainingPipeline() {
+            let title = document.getElementById('p-title').value;
+            let desc = document.getElementById('p-desc').value;
+            if(!title || !desc) return alert("Fill out all parameters before compilation!");
+
+            document.getElementById('reg-btn').disabled = true;
+            let logBox = document.getElementById('log-box');
+            let logText = document.getElementById('log-text');
+            let barFill = document.getElementById('bar-fill');
+            logBox.style.display = "block";
+            
+            let progress = 0;
+            let interval = setInterval(() => {
+                progress += 5;
+                barFill.style.width = progress + "%";
+                
+                if (progress === 20) logText.innerHTML = "> Loading Data Vectors & Normalizing Tensors... [OK]";
+                if (progress === 40) logText.innerHTML = "> Compiling Neural Topology Layers... Epoch 14/100 Loss: 0.412";
+                if (progress === 60) logText.innerHTML = "> Feedforward backpropagation sequence active... Epoch 78/100 Loss: 0.042";
+                if (progress === 80) logText.innerHTML = "> Optimization weights consolidated. Evaluation Accuracy: 98.24%";
+                
+                if(progress >= 100) {
+                    clearInterval(interval);
+                    
+                    document.getElementById('project-container').innerHTML += `
+                        <div class="hologram-card" style="position: relative; border-color: var(--neon-pink)">
+                            <span style="position:absolute; top:1rem; right:3rem; font-size:0.75rem; color:var(--neon-pink); font-family:'JetBrains Mono'">[SANDBOX]</span>
+                            <i class="fas fa-trash" onclick="this.parentElement.remove()" style="position: absolute; top: 1rem; right: 1rem; color: #ff4a4a; cursor: pointer; font-size: 0.9rem;"></i>
+                            <h3 style="color: var(--neon-pink);">${title}</h3>
+                            <p style="color:var(--text-dim); font-size:0.9rem; margin-top:1rem; line-height: 1.6;">${desc}</p>
+                            <div class="tech-tags"><span>Local Weight</span><span>Sandbox Mode</span></div>
+                        </div>
+                    `;
+                    
+                    logText.innerHTML = "> Sandbox Model compiled and added to active session view!";
+                    setTimeout(() => {
+                        logBox.style.display = "none";
+                        barFill.style.width = "0%";
+                        document.getElementById('p-title').value = '';
+                        document.getElementById('p-desc').value = '';
+                        document.getElementById('reg-btn').disabled = false;
+                    }, 1500);
+                }
+            }, 150);
+        }
+
+
+        // 5. INTELLIGENT AI TERMINAL ENGINE
+        function handleTerminal(e) {
+            if (e.key === 'Enter') {
+                let input = document.getElementById('term-in');
+                let output = document.getElementById('terminal-out');
+                let rawInput = input.value.trim();
+                let cmd = rawInput.toLowerCase();
+                
+                let response = "";
+                const validCommands = ['hello', 'hi', 'skills', 'nsbm', 'model-status', 'predict', 'clear', 'help'];
+
+                if(cmd === 'help') {
+                    response = "System Core Matrix Commands:<br>" +
+                               "• <b>help</b>         : Displays system mapping nodes.<br>" +
+                               "• <b>skills</b>       : Scans current computational skill metrics.<br>" +
+                               "• <b>model-status</b> : Queries health status of all active local networks.<br>" +
+                               "• <b>predict</b>      : Computes live vector data outcomes.<br>" +
+                               "• <b>nsbm</b>         : Shows base of operations metadata.<br>" +
+                               "• <b>clear</b>        : Flushes terminal window buffers.";
+                } else if(cmd === 'hello' || cmd === 'hi') {
+                    response = "System link established. I am Sasmitha's neural digital clone. All nodes operational.";
+                } else if(cmd === 'skills') {
+                    response = "Pulling Skill Array Metrics... \n> [AI Matrix]: Deep Learning, NLP, Scikit-Learn, PyTorch \n> [Data Science]: Pipeline building, Data Wrangling, Streamlit UI \n> [Backbone]: Java (OOP Architecture), MySQL Engines";
+                } else if(cmd === 'nsbm') {
+                    response = "NSBM Green University — Quantum Base of Operations for Computing & Core BSc Research.";
+                } else if(cmd === 'model-status') {
+                    response = "Fetching Registry Health... \n> Deployed Networks: 3 Core Models Online. \n> Integrity Status: Nominal. Systems running with maximum resource density.";
+                } else if(cmd === 'predict') {
+                    response = "Running inference on random seed vector... \n> Result: Positive Academic Curve. Target developer potential maximized at 100%.";
+                } else if(cmd === 'clear') { 
+                    output.innerHTML = "> Neural Core Terminal Reset.<br>"; 
+                    input.value = ''; 
+                    return; 
+                } else {
+                    let suggestion = validCommands.find(c => c.startsWith(cmd.substring(0,2)) || cmd.includes(c));
+                    if(suggestion) {
+                        response = `Command '${rawInput}' not identified. Did you mean: <span style="color:var(--neon-cyan)"><b>${suggestion}</b></span>?`;
+                    } else {
+                        response = `Inference breakdown: '${rawInput}' is an unrecognized vector space. Type <span style="color:var(--neon-cyan)"><b>help</b></span> to query supported parameters.`;
+                    }
+                }
+
+                let cleanResponse = response.replace(/\n/g, '<br>');
+                output.innerHTML += `<div><span style="color:var(--neon-pink)">sasmitha_core@ai:~#</span> ${rawInput}</div>`;
+                output.innerHTML += `<div style="color:#fff; margin-bottom:12px;">> ${cleanResponse}</div>`;
+                output.scrollTop = output.scrollHeight;
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
